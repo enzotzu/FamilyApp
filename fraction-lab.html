@@ -1,0 +1,1026 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fraction Lab · StarBank</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StarBank">
+<meta name="theme-color" content="#1e1b4b">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14123a; --ink-2:#4a4870; --ink-3:#8a88a8; --line:#e7e6f0; --surface-2:#f5f5fa;
+  --kid:#4f46e5;
+  --a:#f97316; --a-ink:#c2410c; --a-mid:#fdba74; --a-soft:#fff1e6;
+  --b:#2563eb; --b-ink:#1d4ed8; --b-mid:#93c5fd; --b-soft:#e8f0ff;
+  --r:#7c3aed; --r-ink:#6d28d9; --r-mid:#a78bfa; --r-soft:#f1ebff;
+  --ok:#0f9d58; --bad:#e5484d;
+  --shadow-sm:0 1px 2px rgba(20,18,58,.06),0 2px 8px rgba(20,18,58,.06);
+  --shadow:0 2px 6px rgba(20,18,58,.06),0 12px 32px rgba(20,18,58,.10);
+  --font:"Nunito",ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;
+  --display:"Fredoka","Nunito",ui-rounded,system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased;min-height:100vh;
+  background:
+    linear-gradient(rgba(79,70,229,.05) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(90deg,rgba(79,70,229,.05) 1px,transparent 1px) 0 0/28px 28px,
+    linear-gradient(170deg,#f6f5ff,#eef1fb);}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+input{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:600;margin:0}
+svg.i{width:1.25em;height:1.25em;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.25em}
+
+/* ---------- Header ---------- */
+.top{display:flex;align-items:center;gap:14px;max-width:1260px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 22px 12px}
+.back{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:#fff;box-shadow:var(--shadow-sm);color:var(--ink);flex:none}
+.back svg{width:26px;height:26px}
+.crumbs{font-size:13px;font-weight:800;color:var(--ink-3);letter-spacing:.02em}
+.crumbs b{color:var(--kid)}
+.top h1{font-size:30px;line-height:1.05;display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--kid);color:#fff;font-size:20px;box-shadow:0 6px 14px color-mix(in srgb,var(--kid) 35%,transparent)}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 18px;border-radius:14px;font-weight:800;font-size:16px;background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);transition:transform .12s,opacity .2s;white-space:nowrap}
+.btn:active{transform:scale(.96)}
+.btn.primary{background:var(--kid);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--kid) 35%,transparent)}
+.btn.go{background:var(--ok);color:#fff;box-shadow:0 6px 16px rgba(15,157,88,.3)}
+.btn.soft{background:var(--surface-2);box-shadow:none}
+.btn.sm{height:40px;padding:0 14px;font-size:15px;border-radius:12px}
+.btn:disabled{opacity:.4;pointer-events:none}
+
+/* ---------- Problem row ---------- */
+.wrap{max-width:1260px;margin:0 auto;padding:0 22px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.problem{display:grid;grid-template-columns:1fr auto 1fr minmax(170px,.75fr);grid-template-areas:"a ops b ans";gap:16px;align-items:stretch}
+.fcard{grid-area:a;background:#fff;border-radius:26px;padding:14px 16px 14px;box-shadow:var(--shadow);border-top:7px solid var(--a);display:flex;flex-direction:column;gap:10px;min-width:0}
+.fcard.b{grid-area:b;border-top-color:var(--b)}
+.fc-top{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--a-ink)}
+.fcard.b .fc-top{color:var(--b-ink)}
+.fc-num{display:flex;align-items:center;justify-content:center;gap:10px}
+.fc-num input{width:80px;height:58px;border-radius:16px;border:2.5px solid transparent;background:var(--a-soft);text-align:center;font-family:var(--display);font-weight:600;font-size:40px;color:var(--a-ink);outline:none;padding:0;-moz-appearance:textfield}
+.fcard.b .fc-num input{background:var(--b-soft);color:var(--b-ink)}
+.fc-num input:focus{border-color:currentColor;background:#fff}
+.fc-num input.whole{width:62px;height:70px;font-size:44px;background:transparent;border:2.5px dashed #d8d6e8}
+.fc-num input.whole:not(:placeholder-shown){border-style:solid;border-color:transparent;background:var(--a-soft)}
+.fcard.b .fc-num input.whole:not(:placeholder-shown){background:var(--b-soft)}
+.fc-num input.whole::placeholder{font-size:13px;font-family:var(--font);font-weight:800;color:#b7b5cc}
+.stack{display:flex;flex-direction:column;align-items:center}
+.stack .vin{width:92px;height:5px;border-radius:4px;background:var(--a);margin:6px 0}
+.fcard.b .stack .vin{background:var(--b)}
+.fc-bar svg{display:block;width:100%;height:auto}
+.fc-bar .pc{cursor:pointer}
+.fc-btns{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-weight:800;font-size:14px;color:var(--ink-2)}
+.fc-btns button{height:38px;min-width:38px;padding:0 10px;border-radius:12px;background:var(--surface-2);font-weight:900;font-size:18px}
+.fc-btns button:active{transform:scale(.94)}
+.fc-btns .addw{font-size:14px;margin-left:6px}
+.toobig{font-weight:800;font-size:14px;color:var(--ink-3);text-align:center;padding:10px}
+
+.ops{grid-area:ops;display:flex;flex-direction:column;gap:7px;justify-content:center}
+.ops button{display:flex;align-items:center;gap:8px;height:46px;padding:0 14px 0 8px;border-radius:15px;background:#fff;box-shadow:var(--shadow-sm);font-weight:800;font-size:15px;color:var(--ink-2);transition:transform .12s,background .2s}
+.ops button .s{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);font-family:var(--display);font-weight:600;font-size:22px;color:var(--ink)}
+.ops button.on{background:var(--kid);color:#fff}
+.ops button.on .s{background:rgba(255,255,255,.22);color:#fff}
+.ops button:active{transform:scale(.96)}
+.ops .swap{background:transparent;box-shadow:none;height:36px;justify-content:center;font-size:14px;color:var(--ink-3)}
+
+.ans{grid-area:ans;background:#fff;border-radius:26px;box-shadow:var(--shadow);border-top:7px solid var(--r);padding:14px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.ans .lbl{font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--r-ink)}
+.ans .q{font-family:var(--display);font-size:84px;font-weight:600;color:#d9d3f3;line-height:1}
+.ans .eq.val{font-size:44px;animation:popin .6s cubic-bezier(.2,1.4,.4,1) both}
+.ans .hint{font-weight:700;font-size:13px;color:var(--ink-3)}
+
+/* ---------- Work area ---------- */
+.work{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:16px;align-items:start}
+.panel{background:rgba(255,255,255,.92);border-radius:26px;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.7)}
+.stage{padding:16px 16px 18px}
+#vis{background:#fbfbfe;border-radius:18px;border:1px solid var(--line);overflow:hidden}
+#vis svg.vis{display:block;width:100%;height:auto;max-height:62vh;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.cap{padding:14px 4px 0}
+.stepno{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.dots{display:flex;gap:5px}
+.dots i{width:8px;height:8px;border-radius:50%;background:#dcdaea}
+.dots i.on{background:var(--kid)}
+.dots i.done{background:color-mix(in srgb,var(--kid) 45%,#fff)}
+.cap h3{font-size:25px;margin:6px 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cap p{margin:0;font-size:18px;font-weight:700;line-height:1.5;color:var(--ink-2)}
+.cap p b{color:var(--ink)}
+.prog{display:inline-flex;align-items:center;gap:6px;margin-top:10px;height:32px;padding:0 12px;border-radius:999px;background:var(--surface-2);font-weight:900;font-size:14px;color:var(--ink-2)}
+.prog.ok{background:#e3f7ec;color:#0b7a45}
+.controls{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.krow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:16px;background:var(--a-soft);font-weight:800;font-size:16px}
+.krow.b{background:var(--b-soft)}
+.krow .kbtn{width:42px;height:42px;border-radius:12px;background:#fff;box-shadow:var(--shadow-sm);font-weight:900;font-size:22px}
+.krow .kbtn:active{transform:scale(.93)}
+.krow .kv{font-family:var(--display);font-weight:600;font-size:26px;min-width:30px;text-align:center}
+.krow .arrow{color:var(--ink-3);font-weight:900}
+.nav{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.nav .grow{flex:1}
+
+/* inline fractions (captions) */
+.ifr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-family:var(--display);font-weight:600;line-height:1;margin:0 2px;font-size:.92em}
+.ifr b{display:block;padding:0 3px;color:inherit}
+.ifr b:first-child{border-bottom:2.5px solid currentColor;padding-bottom:2px;margin-bottom:2px}
+.iw{font-family:var(--display);font-weight:600;font-size:1.15em;margin-right:1px;vertical-align:middle}
+.c-a{color:var(--a-ink)} .c-b{color:var(--b-ink)} .c-r{color:var(--r-ink)} .c-{color:var(--ink)}
+
+/* ---------- Worksheet ---------- */
+.sheet{padding:18px 18px 20px}
+.sheet-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.sheet-head h2{font-size:22px;flex:1}
+.qtoggle{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;color:var(--ink-2);background:var(--surface-2);padding:8px 12px 8px 8px;border-radius:14px;cursor:pointer;user-select:none}
+.qtoggle .sw{width:46px;height:28px;border-radius:999px;background:#d6d4e6;position:relative;transition:background .2s;flex:none}
+.qtoggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:transform .2s}
+.qtoggle.on .sw{background:var(--kid)}
+.qtoggle.on .sw::after{transform:translateX(18px)}
+.lines{display:flex;flex-direction:column;gap:2px}
+.ln{display:flex;flex-direction:column;padding:8px 12px;border-radius:16px;transition:background .3s}
+.ln .eq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:var(--display);font-weight:600;font-size:30px;min-height:76px}
+.ln.cur{background:color-mix(in srgb,var(--kid) 8%,#fff);box-shadow:inset 4px 0 0 var(--kid)}
+.ln.head .eq{font-size:34px}
+.ln.new{animation:lnin .55s ease both}
+.ln .note{font-family:var(--font);font-weight:800;font-size:14px;color:var(--ink-3);margin-top:-2px}
+.ln.blank .note{visibility:hidden}
+.ln.live.notyet .eq{opacity:.75}
+.ln.live.notyet .note{color:var(--bad)}
+.sym{color:var(--ink-2);font-size:.95em;padding:0 2px}
+.fr{display:inline-flex;flex-direction:column;align-items:center;line-height:1}
+.fr .ft{display:flex;align-items:center;gap:4px;padding:0 6px 4px;border-bottom:3.5px solid var(--ink)}
+.fr .fb{display:flex;align-items:center;gap:4px;padding:4px 6px 0}
+.fr .op{font-size:.8em;color:var(--ink-3)}
+.mx{display:inline-flex;align-items:center;gap:4px}
+.mx .wh{font-size:1.25em}
+.big{font-size:1.3em}
+.nm{display:inline-block;min-width:.6em;text-align:center}
+.bl{display:inline-block;width:30px;height:30px;border-radius:8px;border:2.5px dashed #cfcce3;vertical-align:middle;margin:1px 0}
+.qin{width:52px;height:42px;border-radius:12px;border:2.5px solid var(--kid);background:#fff;text-align:center;font-family:var(--display);font-weight:600;font-size:26px;outline:none;padding:0;margin:1px 0}
+.qin:focus{box-shadow:0 0 0 4px color-mix(in srgb,var(--kid) 22%,transparent)}
+.qin.ok{border-color:var(--ok);background:#e3f7ec;color:#0b7a45}
+.qin.bad{border-color:var(--bad);background:#fdecec;color:var(--bad);animation:shake .4s}
+.sheet-foot{margin-top:12px;font-weight:700;font-size:14px;color:var(--ink-3);line-height:1.5}
+
+/* ---------- SVG visuals ---------- */
+.vis text{font-family:var(--display);font-weight:600}
+.sf{color:var(--ink)} .sf text{fill:currentColor} .sf line{stroke:currentColor}
+.vis .c-a{color:var(--a-ink)} .vis .c-b{color:var(--b-ink)} .vis .c-r{color:var(--r-ink)}
+.cell{fill:#fff;transition:fill .18s}
+.cell.tap{cursor:pointer}
+.cell.cb{fill:var(--b-mid)} .cell.ca{fill:#fed7aa} .cell.cab{fill:#8b5cf6}
+.gl{stroke:#c3c0db;stroke-width:1.5}
+.gl.mj{stroke:#7d7aa3;stroke-width:2.2}
+.gl.rl{stroke:#e08a4a;stroke-width:2.2}
+.gl.gone{opacity:0}
+.ul{fill:none;stroke:#1f1d4a;stroke-width:3.2}
+.pc{fill:#fff}
+.pc.pa{fill:#fb923c} .pc.pb{fill:#60a5fa} .pc.pr{fill:#8b5cf6}
+.pc.tapA{cursor:pointer}
+.pc.taken{fill:#fff}
+.xm{stroke:#e5484d;stroke-width:3;stroke-linecap:round;opacity:.55}
+.ovl{opacity:0}
+.cnt{fill:#fff;text-anchor:middle;dominant-baseline:central;font-family:var(--display);font-weight:600}
+.gt{opacity:.92}
+.gt.g0{fill:#3b82f6} .gt.g1{fill:#93c5fd}
+.gb{fill:none;stroke:var(--b-ink);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.gb.part{stroke-dasharray:7 6}
+.gbox{fill:none;stroke:var(--b-ink);stroke-width:3;stroke-dasharray:8 6}
+.glbl{fill:var(--b-ink);text-anchor:middle}
+.vlabel{fill:var(--ink-3);font-family:var(--font)!important;font-weight:800!important;font-size:15px}
+.anim .cutv{transform-box:fill-box;transform-origin:center;animation:growy .55s ease both}
+.anim .cuth{transform-box:fill-box;transform-origin:left center;animation:growx .7s ease both}
+.anim .cnt{animation:popin .35s cubic-bezier(.2,1.4,.4,1) both;animation-delay:var(--dl,0s);transform-box:fill-box;transform-origin:center}
+.anim .gl.gone{animation:fadeout .9s .35s both}
+.anim .pc.taken{animation:take .45s 1s both}
+.anim .xm{animation:fadein55 .35s 1.2s both}
+.anim .ovl{animation:ovl 1.5s both}
+.anim .newg{animation:popin .45s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.anim .xd{stroke-dasharray:1;animation:draw .6s .3s ease both}
+.anim .xs{stroke-dasharray:1;animation:draw .35s ease both}
+.anim .xb{animation:popin .4s .8s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.anim .xn{animation:popin .45s cubic-bezier(.2,1.4,.4,1) both;transform-box:fill-box;transform-origin:center}
+.anim .xr{animation:fadein .6s 2.2s both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.empty-vis{padding:60px 24px;text-align:center;font-weight:800;font-size:18px;color:var(--ink-2);line-height:1.5}
+.empty-vis .e{font-size:54px;display:block;margin-bottom:8px}
+
+@keyframes growy{from{transform:scaleY(0)}}
+@keyframes growx{from{transform:scaleX(0)}}
+@keyframes popin{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes fadeout{from{opacity:1}to{opacity:0}}
+@keyframes fadein55{from{opacity:0}to{opacity:.55}}
+@keyframes take{from{fill:#fb923c}to{fill:#fff}}
+@keyframes ovl{0%{opacity:1}55%{opacity:1}100%{opacity:0}}
+@keyframes lnin{from{opacity:0;transform:translateY(8px);background:color-mix(in srgb,var(--kid) 22%,#fff)}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes flash{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--kid) 50%,transparent)}100%{box-shadow:0 0 0 18px transparent}}
+.flash{animation:flash .8s}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+
+@media (prefers-reduced-motion:reduce){.anim *{animation-duration:.01s!important;animation-delay:0s!important}}
+@media (max-width:1020px){.work{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .ans > *{flex:none}
+  .problem{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "ops ops" "ans ans"}
+  .ops{flex-direction:row;flex-wrap:wrap;justify-content:center}
+  .ops button{padding:0 12px 0 6px}
+  .ans{flex-direction:row;gap:16px}
+  .ans .q{font-size:56px}
+  .fc-num input{width:64px;font-size:34px}
+  .ln .eq{font-size:25px}
+  .top h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="back" id="back" href="index.html" aria-label="Back"><svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></a>
+  <div class="grow">
+    <div class="crumbs">Homework Help › Math › <b>Fractions</b></div>
+    <h1><span class="logo">½</span>Fraction Lab</h1>
+  </div>
+  <button class="btn sm" data-act="restart"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Start over</button>
+</header>
+
+<main class="wrap">
+  <section class="problem">
+    <div class="fcard a" id="cardA"></div>
+    <div class="ops" id="ops"></div>
+    <div class="fcard b" id="cardB"></div>
+    <div class="ans" id="ans"></div>
+  </section>
+  <section class="work">
+    <div class="stage panel">
+      <div id="vis"></div>
+      <div class="cap" id="cap"></div>
+    </div>
+    <div class="sheet panel">
+      <div class="sheet-head">
+        <h2>✏️ My worksheet</h2>
+        <button class="qtoggle" id="qt" data-act="quiz"><span class="sw"></span>I'll fill in the numbers</button>
+      </div>
+      <div class="lines" id="lines"></div>
+      <div class="sheet-foot" id="foot"></div>
+    </div>
+  </section>
+</main>
+<canvas id="fx"></canvas>
+
+<script>
+"use strict";
+/* ================= Helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+const imp = (F) => F.w * F.d + F.n;
+const units = (n, d) => Math.max(1, Math.ceil(n / d));
+const range = (n) => Array.from({ length: Math.max(0, n) }, (_, i) => i);
+const r1 = (v) => Math.round(v * 10) / 10;
+const NAMES = ["", "wholes", "halves", "thirds", "fourths", "fifths", "sixths", "sevenths", "eighths", "ninths", "tenths", "elevenths", "twelfths", "thirteenths", "fourteenths", "fifteenths", "sixteenths", "seventeenths", "eighteenths", "nineteenths", "twentieths"];
+const pieces = (d) => NAMES[d] || `pieces of size 1/${d}`;
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* inline fraction for captions */
+const fr = (n, d, c = "") => d === 1 ? `<span class="iw c-${c}">${n}</span>` : `<span class="ifr c-${c}"><b>${n}</b><b>${d}</b></span>`;
+const frS = (n, d, c = "") => `<span class="ifr c-${c}"><b>${n}</b><b>${d}</b></span>`;
+const frF = (F, c) => F.w ? `<span class="iw c-${c}">${F.w}</span>${fr(F.n, F.d, c)}` : fr(imp(F), F.d, c);
+const frAns = (a) => {
+  const n = Math.abs(a.n), s = a.n < 0 ? "−" : "";
+  if (n % a.d === 0) return `<span class="iw c-r">${s}${n / a.d}</span>`;
+  if (n > a.d) return `${s}<span class="iw c-r">${Math.floor(n / a.d)}</span>${fr(n % a.d, a.d, "r")}`;
+  return s + fr(n, a.d, "r");
+};
+
+/* ================= Theme / links ================= */
+const QP = new URLSearchParams(location.search);
+const KID = /^[\w-]{1,40}$/.test(QP.get("kid") || "") ? QP.get("kid") : null;
+const KC = QP.get("c") || "";
+if (/^#?[0-9a-f]{3,8}$/i.test(KC)) document.documentElement.style.setProperty("--kid", (KC[0] === "#" ? "" : "#") + KC);
+$("#back").href = "index.html" + (KID ? `#/kid/${KID}/homework/math` : "");
+
+/* ================= State ================= */
+const st = {
+  A: { w: 0, n: 2, d: 5, mx: false }, B: { w: 0, n: 7, d: 10, mx: false }, op: "of",
+  step: 0, quiz: false, qok: false, tries: 0, fresh: true,
+  cols: new Set(), rows: new Set(), ka: 1, kb: 1, groups: 0, cheered: ""
+};
+const SAVE_KEY = "starbank_fraclab";
+try {
+  const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+  const okF = (F) => F && [F.w, F.n, F.d].every((v) => Number.isInteger(v) && v >= 0 && v < 1000) && F.d >= 1;
+  if (s && okF(s.A) && okF(s.B) && ["add", "sub", "mul", "of", "div"].includes(s.op)) {
+    st.A = { w: s.A.w, n: s.A.n, d: s.A.d, mx: !!s.A.mx }; st.B = { w: s.B.w, n: s.B.n, d: s.B.d, mx: !!s.B.mx };
+    st.op = s.op; st.quiz = !!s.quiz;
+  }
+} catch (e) { /* storage not available */ }
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ A: st.A, B: st.B, op: st.op, quiz: st.quiz })); } catch (e) {} }
+function resetWork() {
+  st.step = 0; st.qok = false; st.tries = 0; st.fresh = true;
+  st.cols = new Set(); st.rows = new Set(); st.ka = 1; st.kb = 1; st.groups = 0;
+}
+
+/* ================= Worksheet tokens ================= */
+const F_ = (n, d, c, w) => ({ k: "f", n, d, c, w: w || 0 });
+const S_ = (v) => ({ k: "s", v });
+const E_ = (top, bot, op, ct, cb) => ({ k: "e", top, bot, op, ct, cb });
+const N_ = (v, c) => ({ k: "n", v, c });
+const signed = (n, d, c) => (n < 0 ? [S_("−"), F_(-n, d, c)] : [F_(n, d, c)]);
+function resultTok(n, d) {
+  const t = n < 0 ? [S_("−")] : []; n = Math.abs(n);
+  if (n % d === 0) t.push(N_(n / d, "r"));
+  else if (n > d) t.push(F_(n % d, d, "r", Math.floor(n / d)));
+  else t.push(F_(n, d, "r"));
+  return t;
+}
+function finish(L, n, d) {
+  if (n === 0) { L.push({ tok: [S_("="), N_(0, "r")], quiz: true, note: "Zero pieces is just 0!" }); return { n: 0, d: 1 }; }
+  const g = gcd(n, d);
+  if (g > 1) {
+    n /= g; d /= g;
+    if (d === 1) { L.push({ tok: [S_("="), ...resultTok(n, 1)], quiz: true, note: `Divide top and bottom by ${g} — it's a whole number!` }); return { n, d }; }
+    L.push({ tok: [S_("="), ...signed(n, d, "r")], quiz: true, note: `Simplify: divide top and bottom by ${g}` });
+  } else if (d === 1) { L.push({ tok: [S_("="), ...resultTok(n, 1)], quiz: true, note: `${Math.abs(n)}/1 is just ${Math.abs(n)}` }); return { n, d }; }
+  if (Math.abs(n) > d) { const w = Math.floor(Math.abs(n) / d); L.push({ tok: [S_("="), ...resultTok(n, d)], quiz: true, note: `Mixed number: ${plural(w, "whole")} and ${Math.abs(n) % d}/${d} more` }); }
+  return { n, d };
+}
+
+/* ================= Cross-simplify shortcut ================= */
+// o = [top-left, bottom-left, top-right, bottom-right]; g1 pairs top-left with bottom-right, g2 pairs top-right with bottom-left
+function xNote(o, g1, g2) {
+  const t = [];
+  if (g1 > 1) t.push(`${o[0]} ÷ ${g1} = ${o[0] / g1}, ${o[3]} ÷ ${g1} = ${o[3] / g1}`);
+  if (g2 > 1) t.push(`${o[2]} ÷ ${g2} = ${o[2] / g2}, ${o[1]} ÷ ${g2} = ${o[1] / g2}`);
+  return "Cross-simplify: " + t.join(" · ");
+}
+function xCap(o, g1, g2) {
+  const eq = (a, g) => `<span style="white-space:nowrap">${a} ÷ ${g} = <b style="color:var(--ok)">${a / g}</b></span>`;
+  const pair = (top, bot, g) => `<b>${top}</b> (top) and <b>${bot}</b> (bottom) can both be divided by <b>${g}</b>: ${eq(top, g)} and ${eq(bot, g)}.`;
+  const parts = [];
+  if (g1 > 1) parts.push(pair(o[0], o[3], g1));
+  if (g2 > 1) parts.push(pair(o[2], o[1], g2));
+  return parts.join("<br>") + `<br>Cross them out and write the new numbers. Same answer, easier numbers!`;
+}
+function xStep(o, g1, g2, upto) {
+  return { vs: "x", title: "Shortcut: make the numbers smaller", upto, ctl: "replay", x: { o, g1, g2 }, cap: xCap(o, g1, g2) };
+}
+function visCross(s) {
+  const { o, g1, g2 } = s.x, [tl, bl, tr, br] = o;
+  const fs = 56, yN = 148, yL = 168, yD = 228;
+  const X = [96, 364, 596, 748]; // frac1, frac2, result1, result2
+  const ntl = g1 > 1 ? tl / g1 : tl, nbr = g1 > 1 ? br / g1 : br, ntr = g2 > 1 ? tr / g2 : tr, nbl = g2 > 1 ? bl / g2 : bl;
+  const num = (x, y, v, c, cls = "") => `<text class="${cls}" x="${x}" y="${y}" font-size="${fs}" text-anchor="middle" fill="${c}">${v}</text>`;
+  const bar = (x, cls = "") => `<line class="${cls}" x1="${x - 42}" x2="${x + 42}" y1="${yL}" y2="${yL}" stroke="#1f1d4a" stroke-width="5" stroke-linecap="round"/>`;
+  const A = "#c2410c", B = "#1d4ed8", G = "#0f9d58";
+  let o2 = "";
+  // diagonals with ÷ badges
+  const diag = (x1, y1, x2, y2, g) => {
+    const mx = x1 + (x2 - x1) * .28, my = y1 + (y2 - y1) * .28;
+    return `<path class="xd" pathLength="1" d="M${x1} ${y1}L${x2} ${y2}" stroke="#f5a524" stroke-width="7" stroke-linecap="round" fill="none"/>`
+      + `<g class="xb"><circle cx="${mx}" cy="${my}" r="27" fill="#fff3d9" stroke="#f5a524" stroke-width="4"/><text x="${mx}" y="${my + 10}" font-size="27" text-anchor="middle" fill="#b86e00">÷${g}</text></g>`;
+  };
+  if (g1 > 1) o2 += diag(X[0] + 34, yN - 18, X[1] - 34, yD - 22, g1);
+  if (g2 > 1) o2 += diag(X[1] - 34, yN - 18, X[0] + 34, yD - 22, g2);
+  // original fractions
+  o2 += num(X[0], yN, tl, A) + bar(X[0]) + num(X[0], yD, bl, A);
+  o2 += `<text x="${(X[0] + X[1]) / 2}" y="${yL + 18}" font-size="52" text-anchor="middle" fill="#4a4870">×</text>`;
+  o2 += num(X[1], yN, tr, B) + bar(X[1]) + num(X[1], yD, br, B);
+  // strikes + new numbers
+  const strike = (x, y, d) => `<path class="xs" pathLength="1" d="M${x - 30} ${y + 6}L${x + 30} ${y - 44}" stroke="#e5484d" stroke-width="6" stroke-linecap="round" fill="none" style="animation-delay:${d}s"/>`;
+  const newN = (x, y, v, d) => `<text class="xn" x="${x}" y="${y}" font-size="44" text-anchor="middle" fill="${G}" style="animation-delay:${d}s">${v}</text>`;
+  if (g1 > 1) o2 += strike(X[0], yN, 1.1) + newN(X[0], yN - 66, ntl, 1.5) + strike(X[1], yD, 1.2) + newN(X[1], yD + 58, nbr, 1.6);
+  if (g2 > 1) o2 += strike(X[1], yN, 1.3) + newN(X[1], yN - 66, ntr, 1.7) + strike(X[0], yD, 1.4) + newN(X[0], yD + 58, nbl, 1.8);
+  // result
+  const c = (changed, col) => (changed ? G : col);
+  o2 += `<g class="xr"><text x="${480}" y="${yL + 20}" font-size="56" text-anchor="middle" fill="#4a4870">=</text>`
+    + num(X[2], yN, ntl, c(g1 > 1, A)) + bar(X[2]) + num(X[2], yD, nbl, c(g2 > 1, A))
+    + `<text x="${(X[2] + X[3]) / 2}" y="${yL + 18}" font-size="52" text-anchor="middle" fill="#4a4870">×</text>`
+    + num(X[3], yN, ntr, c(g2 > 1, B)) + bar(X[3]) + num(X[3], yD, nbr, c(g1 > 1, B)) + `</g>`;
+  return `<svg class="vis" viewBox="0 0 820 320" xmlns="http://www.w3.org/2000/svg">${o2}</svg>`;
+}
+
+/* ================= Plans (steps + worksheet lines) ================= */
+function plan() {
+  const A = st.A, B = st.B, op = st.op;
+  const p = { an: imp(A), ad: A.d, bn: imp(B), bd: B.d, op, lines: [], steps: [], ans: null, draw: true };
+  const hdr = (F, c) => F_(F.w ? F.n : imp(F), F.d, c, F.w);
+  const sym = { add: "+", sub: "−", mul: "×", of: "of", div: "÷" }[op];
+  p.lines.push({ tok: [hdr(A, "a"), S_(sym), hdr(B, "b")], head: true });
+  const mixedIn = A.w > 0 || B.w > 0;
+  if (op === "mul" || op === "of") planMul(p, mixedIn);
+  else if (op === "add" || op === "sub") planAdd(p, mixedIn);
+  else planDiv(p, mixedIn);
+  return p;
+}
+
+function planMul(p, mixedIn) {
+  const { an, ad, bn, bd, lines: L } = p, A = st.A, B = st.B;
+  const of = p.op === "of";
+  let iRw = 1;
+  if (of || mixedIn) {
+    L.push({ tok: [S_("="), F_(an, ad, "a"), S_("×"), F_(bn, bd, "b")], quiz: true,
+      note: [of && "“of” means ×", mixedIn && "mixed numbers → improper fractions"].filter(Boolean).join(" · ") });
+    iRw = L.length;
+  }
+  const g1 = an && bn ? gcd(an, bd) : 1, g2 = an && bn ? gcd(bn, ad) : 1;
+  let n1 = an, d1 = ad, n2 = bn, d2 = bd, iX = 0;
+  if (g1 > 1 || g2 > 1) {
+    n1 = an / g1; d2 = bd / g1; n2 = bn / g2; d1 = ad / g2;
+    const parts = [];
+    if (g1 > 1) parts.push(`${an} and ${bd} ÷ ${g1}`);
+    if (g2 > 1) parts.push(`${bn} and ${ad} ÷ ${g2}`);
+    L.push({ tok: [S_("="), F_(n1, d1, "a"), S_("×"), F_(n2, d2, "b")], quiz: true, note: xNote([an, ad, bn, bd], g1, g2) });
+    iX = L.length;
+    p.g1 = g1; p.g2 = g2;
+  }
+  L.push({ tok: [S_("="), E_([n1, n2], [d1, d2], "×", ["a", "b"], ["a", "b"])], quiz: true, note: "top × top, bottom × bottom" });
+  const pn = n1 * n2, pd = d1 * d2;
+  L.push({ tok: [S_("="), F_(pn, pd, "r")], quiz: true });
+  const iProd = L.length;
+  p.ans = finish(L, pn, pd);
+  const iEnd = L.length;
+  const PN = an * bn, PD = ad * bd;
+  const W = units(bn, bd), H = units(an, ad);
+  Object.assign(p, { n1, d1, n2, d2, pn, pd, PN, PD, W, H, iX });
+  p.draw = ad <= 24 && bd <= 24 && W <= 4 && H <= 4 && W * bd * H * ad <= 3200;
+  const S = p.steps, ofw = of ? "of" : "×";
+
+  S.push({ vs: 0, title: `Show ${frF(B, "b")}`, upto: 1,
+    cap: W > 1
+      ? `Each square is <b>one whole</b>, cut into <b>${bd}</b> columns. Tap <b>${bn}</b> columns to color ${fr(bn, bd, "b")}.`
+      : `This square is <b>one whole</b>. It's cut into <b>${bd}</b> columns. Tap <b>${bn}</b> of them to color ${fr(bn, bd, "b")}.`,
+    task: () => !p.draw || st.cols.size === bn, auto() { st.cols = new Set(range(bn)); },
+    prog: () => `${st.cols.size} of ${bn} columns`, progOk: () => st.cols.size === bn });
+  S.push({ vs: 1, title: of ? `Now take ${frF(A, "a")} of it` : `Now take ${frF(A, "a")} of it (× means “of”)`, upto: iRw,
+    cap: `Cut the whole into <b>${ad}</b> rows. Tap <b>${an}</b> row${an === 1 ? "" : "s"}. Where orange and blue cross, the boxes turn <b style="color:var(--r-ink)">purple</b> — that's ${frF(A, "a")} ${ofw} ${frF(B, "b")}!`,
+    task: () => !p.draw || st.rows.size === an, auto() { st.rows = new Set(range(an)); },
+    prog: () => `${st.rows.size} of ${an} rows`, progOk: () => st.rows.size === an });
+  S.push({ vs: 2, title: "Count the purple boxes", upto: iRw,
+    cap: `There are <b>${PN}</b> purple boxes. One whole square has ${ad} × ${bd} = <b>${PD}</b> little boxes. So ${frF(A, "a")} ${ofw} ${frF(B, "b")} = ${fr(PN, PD, "r")}.` });
+  if (iX) S.push(xStep([an, ad, bn, bd], g1, g2, iX));
+  S.push({ vs: 2, title: "Multiply across", upto: iProd,
+    cap: `Top × top: <b>${n1} × ${n2} = ${pn}</b>.<br>Bottom × bottom: <b>${d1} × ${d2} = ${pd}</b>.` });
+  if (PN && (iEnd > iProd || PN !== pn)) {
+    const g = PD / p.ans.d;
+    let cap = PN !== pn
+      ? `The picture showed ${fr(PN, PD, "r")}. Put every <b>${g}</b> little boxes together into one bigger piece: ${fr(PN, PD, "r")} = ${frAns(p.ans)}. Same answer as the numbers! ✓`
+      : `${fr(pn, pd, "r")} can be written as ${frAns(p.ans)}.`;
+    S.push({ vs: 3, title: PN !== pn ? "Check with the picture" : "Finish it", upto: iEnd, cap, g });
+  }
+}
+
+function sameSizePrep(p) {
+  const { an, ad, bn, bd } = p;
+  p.same = ad === bd;
+  const matched = ad * st.ka === bd * st.kb;
+  const D0 = lcm(ad, bd);
+  const ka = matched ? st.ka : D0 / ad, kb = matched ? st.kb : D0 / bd;
+  Object.assign(p, { matched, D0, D: ad * ka, x: an * ka, y: bn * kb, kaU: ka, kbU: kb });
+}
+function sameLine(p, sg) {
+  const { an, ad, bn, bd } = p;
+  const notes = [];
+  if (st.ka > 1) notes.push(`${an}/${ad}: × ${st.ka} top and bottom`);
+  if (st.kb > 1) notes.push(`${bn}/${bd}: × ${st.kb} top and bottom`);
+  return { tok: [S_("="), F_(an * st.ka, ad * st.ka, "a"), S_(sg), F_(bn * st.kb, bd * st.kb, "b")], live: true, ok: p.matched,
+    note: p.matched ? notes.join(" · ") : "The bottom numbers don't match yet…" };
+}
+function kStep(p, verb) {
+  const { ad, bd } = p;
+  return { vs: "same", title: "Make the pieces the same size", ctl: "k",
+    cap: `Use the <b>✂️ cut</b> buttons to cut every piece into smaller pieces. When both bars have the <b>same size pieces</b>, the bottom numbers match and we can ${verb}.`,
+    task: () => p.matched, auto() { st.ka = p.D0 / ad; st.kb = p.D0 / bd; },
+    prog: () => p.matched ? `Both are ${pieces(ad * st.ka)}!` : `${pieces(ad * st.ka)} and ${pieces(bd * st.kb)}`, progOk: () => p.matched };
+}
+
+function planAdd(p, mixedIn) {
+  const { an, ad, bn, bd, lines: L } = p, A = st.A, B = st.B;
+  const sub = p.op === "sub", sg = sub ? "−" : "+", verb = sub ? "subtract" : "add";
+  let iRw = 1;
+  if (mixedIn) { L.push({ tok: [S_("="), F_(an, ad, "a"), S_(sg), F_(bn, bd, "b")], quiz: true, note: "Mixed numbers → improper fractions" }); iRw = L.length; }
+  sameSizePrep(p);
+  let iC = iRw;
+  if (!p.same) { L.push(sameLine(p, sg)); iC = L.length; }
+  const { D, x, y } = p;
+  L.push({ tok: [S_("="), E_([x, y], [D], sg, ["a", "b"], ["r"])], quiz: true, note: sub ? "Subtract the tops. The bottom stays the same!" : "Add the tops. The bottom stays the same!" });
+  const rn = sub ? x - y : x + y;
+  L.push({ tok: [S_("="), ...signed(rn, D, "r")], quiz: true });
+  const iSum = L.length;
+  p.rn = rn;
+  p.ans = finish(L, rn, D);
+  const iEnd = L.length;
+  const U = Math.max(units(an, ad), units(bn, bd), rn > 0 ? units(rn, D) : 1);
+  p.draw = ad * st.ka <= 120 && bd * st.kb <= 120 && D <= 120 && U <= 6;
+  const S = p.steps;
+  S.push({ vs: "show", title: "Look at the pieces", upto: iRw,
+    cap: p.same
+      ? `Both fractions are cut into <b>${pieces(ad)}</b>. Same size pieces — we can ${verb} right away!`
+      : `${frF(A, "a")} is cut into <b>${pieces(ad)}</b>. ${frF(B, "b")} is cut into <b>${pieces(bd)}</b>. The pieces are <b>different sizes</b>, so we can't ${verb} them yet.` });
+  if (!p.same) S.push({ ...kStep(p, verb), upto: iC });
+  let cap;
+  if (!sub) cap = `Slide the pieces together! <b>${x}</b> ${pieces(D)} + <b>${y}</b> ${pieces(D)} = <b>${x + y}</b> ${pieces(D)}.`;
+  else if (rn >= 0) cap = `Start with <b>${x}</b> orange pieces. Take away <b>${y}</b>. <b>${rn}</b> ${pieces(D)} are left.`;
+  else cap = `Uh-oh! ${frF(A, "a")} is <b>smaller</b> than ${frF(B, "b")}, so you can't take that many away. The answer is <b>less than zero</b>. Did the problem mean the other order?`;
+  S.push({ vs: "combine", title: sub ? "Take it away" : "Put them together", upto: iSum, cap, ctl: sub && rn < 0 ? "swap" : "" });
+  if (iEnd > iSum) {
+    const g = rn ? Math.abs(D / p.ans.d) : 1;
+    let c2 = "";
+    if (g > 1) c2 += `Group every <b>${g}</b> small pieces into one bigger piece: ${fr(Math.abs(rn), D, "r")} = ${fr(Math.abs(rn) / g, D / g, "r")}. `;
+    if (Math.abs(p.ans.n) > p.ans.d && p.ans.d > 1) c2 += `That's more than one whole: ${frAns(p.ans)}.`;
+    if (p.ans.d === 1 && rn) c2 += `That's exactly ${frAns(p.ans)}!`;
+    if (!rn) c2 = `Nothing is left, so the answer is <b>0</b>.`;
+    S.push({ vs: "simp", title: "Finish it", upto: iEnd, cap: c2, g });
+  }
+}
+
+function planDiv(p, mixedIn) {
+  const { an, ad, bn, bd, lines: L } = p, A = st.A, B = st.B;
+  if (bn === 0) {
+    p.err = true; p.draw = false;
+    p.steps.push({ vs: "err", title: "Oops — dividing by zero!", upto: 1, cap: "You can't make groups of <b>zero</b>. Change the second fraction to something bigger than 0." });
+    return;
+  }
+  let iRw = 1;
+  if (mixedIn) { L.push({ tok: [S_("="), F_(an, ad, "a"), S_("÷"), F_(bn, bd, "b")], quiz: true, note: "Mixed numbers → improper fractions" }); iRw = L.length; }
+  sameSizePrep(p);
+  const { D, x, y } = p;
+  p.full = Math.floor(x / y); p.rem = x % y; p.need = x === 0 ? 0 : Math.ceil(x / y);
+  L.push({ tok: [S_("="), F_(an, ad, "a"), S_("×"), F_(bd, bn, "b")], quiz: true, note: "Keep · Change · Flip" });
+  const iK = L.length;
+  const g1 = an ? gcd(an, bn) : 1, g2 = an ? gcd(bd, ad) : 1;
+  let n1 = an, d1 = ad, n2 = bd, d2 = bn, iX = 0;
+  if (g1 > 1 || g2 > 1) {
+    n1 = an / g1; d2 = bn / g1; n2 = bd / g2; d1 = ad / g2;
+    const parts = [];
+    if (g1 > 1) parts.push(`${an} and ${bn} ÷ ${g1}`);
+    if (g2 > 1) parts.push(`${bd} and ${ad} ÷ ${g2}`);
+    L.push({ tok: [S_("="), F_(n1, d1, "a"), S_("×"), F_(n2, d2, "b")], quiz: true, note: xNote([an, ad, bd, bn], g1, g2) });
+    iX = L.length;
+  }
+  L.push({ tok: [S_("="), E_([n1, n2], [d1, d2], "×", ["a", "b"], ["a", "b"])], quiz: true, note: "top × top, bottom × bottom" });
+  const pn = n1 * n2, pd = d1 * d2;
+  L.push({ tok: [S_("="), F_(pn, pd, "r")], quiz: true });
+  const iProd = L.length;
+  p.ans = finish(L, pn, pd);
+  const iEnd = L.length;
+  const U = Math.max(units(an, ad), units(bn, bd), units(Math.max(p.need, 1) * y, D));
+  p.draw = ad * st.ka <= 120 && bd * st.kb <= 120 && D <= 120 && U <= 6 && p.need <= 60;
+  const S = p.steps;
+  S.push({ vs: "show", title: `How many ${frF(B, "b")} fit in ${frF(A, "a")}?`, upto: iRw,
+    cap: `Dividing asks a question: <b>how many groups</b> of the blue amount fit inside the orange amount?` });
+  if (!p.same) S.push({ ...kStep(p, "measure"), upto: iRw });
+  S.push({ vs: "fit", title: "Fit the blue groups", upto: iRw, ctl: "fit",
+    cap: `One group is <b>${y}</b> ${pieces(D)} (the blue part). Tap <b>Fit one more</b> until the orange part is used up.`,
+    task: () => !p.draw || st.groups >= p.need, auto() { st.groups = p.need; },
+    prog: () => plural(st.groups, "group"), progOk: () => st.groups >= p.need });
+  const partTxt = p.rem ? ` and <b>${p.rem} out of ${y}</b> pieces of one more group (${fr(p.rem, y, "r")})` : "";
+  S.push({ vs: "fit", title: "How many fit?", upto: iRw,
+    cap: x === 0 ? `There's nothing to fill, so the answer is <b>0</b>.`
+      : `<b>${plural(p.full, "whole group")}</b>${partTxt}. Same-size pieces make it easy: ${fr(x, D, "a")} ÷ ${fr(y, D, "b")} is just <b>${x} ÷ ${y}</b> = ${frAns(p.ans)}.` });
+  S.push({ vs: "fit", title: "Number trick: Keep · Change · Flip", upto: iK,
+    cap: `<b>Keep</b> ${frF(A, "a")}. <b>Change</b> ÷ to ×. <b>Flip</b> ${frF(B, "b")} upside down to ${fr(bd, bn, "b")}.` });
+  if (iX) S.push(xStep([an, ad, bd, bn], g1, g2, iX));
+  S.push({ vs: "fit", title: "Multiply across", upto: iProd,
+    cap: `Top × top: <b>${n1} × ${n2} = ${pn}</b>.<br>Bottom × bottom: <b>${d1} × ${d2} = ${pd}</b>.` });
+  if (iEnd > iProd) S.push({ vs: "fit", title: "Finish it", upto: iEnd,
+    cap: `${frS(pn, pd, "r")} = ${frAns(p.ans)} — the same answer the picture showed! ✓` });
+}
+
+/* ================= SVG drawing helpers ================= */
+function svgFrac(cx, cy, n, d, c, fs = 30) {
+  if (d === 1) return `<g class="sf c-${c}"><text x="${r1(cx)}" y="${r1(cy + fs * .4)}" font-size="${fs * 1.25}" text-anchor="middle">${n}</text></g>`;
+  const w = Math.max(String(n).length, String(d).length) * fs * .6 + 14;
+  return `<g class="sf c-${c}"><text x="${r1(cx)}" y="${r1(cy - 7)}" font-size="${fs}" text-anchor="middle">${n}</text>`
+    + `<line x1="${r1(cx - w / 2)}" x2="${r1(cx + w / 2)}" y1="${r1(cy)}" y2="${r1(cy)}" stroke-width="3.5" stroke-linecap="round"/>`
+    + `<text x="${r1(cx)}" y="${r1(cy + fs * .92)}" font-size="${fs}" text-anchor="middle">${d}</text></g>`;
+}
+function svgAns(cx, cy, a, fs = 30) {
+  const n = Math.abs(a.n);
+  if (n % a.d === 0) return svgFrac(cx, cy, (a.n < 0 ? "−" : "") + n / a.d, 1, "r", fs);
+  if (n > a.d) return `<g class="sf c-r"><text x="${r1(cx - 22)}" y="${r1(cy + fs * .45)}" font-size="${fs * 1.3}" text-anchor="middle">${Math.floor(n / a.d)}</text></g>` + svgFrac(cx + 14, cy, n % a.d, a.d, "r", fs * .8);
+  return svgFrac(cx, cy, n, a.d, "r", fs);
+}
+/* A row of unit bars. fill(i) -> extra class for piece i; lineCls(j) -> class for the line after piece j (1-based within unit) */
+function bars(o) {
+  const { x0, y, u, gap, h, D, U, fill, lineCls, data } = o;
+  let s = "";
+  const pw = u / D;
+  for (let ui = 0; ui < U; ui++) {
+    const x = x0 + ui * (u + gap);
+    s += `<rect class="pc" x="${r1(x)}" y="${y}" width="${r1(u)}" height="${h}"/>`;
+    for (let i = 0; i < D; i++) {
+      const idx = ui * D + i, c = fill(idx);
+      if (c) s += `<rect class="pc ${c}" x="${r1(x + i * pw)}" y="${y}" width="${r1(pw + .4)}" height="${h}" data-i="${idx}" ${data || ""}/>`;
+    }
+    for (let j = 1; j < D; j++) s += `<line class="gl ${lineCls ? lineCls(j) : ""}" x1="${r1(x + j * pw)}" x2="${r1(x + j * pw)}" y1="${y}" y2="${y + h}"/>`;
+    s += `<rect class="ul" x="${r1(x)}" y="${y}" width="${r1(u)}" height="${h}" rx="6"/>`;
+  }
+  return s;
+}
+const tooBig = () => `<div class="empty-vis"><span class="e">🔢</span>This one has too many pieces to draw —<br>but the worksheet steps still work!</div>`;
+
+/* ================= Visual: multiply / of ================= */
+function visMul(p, s) {
+  if (!p.draw) return tooBig();
+  const { an, ad, bn, bd, W, H } = p, vs = s.vs;
+  const VW = 800, LX = 100, TOP = 92, areaW = VW - LX - 30, areaH = 400;
+  const sz = Math.min(areaW / W, areaH / H);
+  const gx = LX + (areaW - W * sz) / 2, gy = TOP;
+  const cw = sz / bd, rh = sz / ad, nc = W * bd, nr = H * ad;
+  const rowsOn = vs >= 1;
+  const stripOK = vs === 3 && p.PD <= 100;
+  const VH = gy + H * sz + 26 + (stripOK ? 120 : 0);
+  let o = "", cnt = [];
+  for (let r = 0; r < nr; r++) for (let c = 0; c < nc; c++) {
+    const inB = st.cols.has(c), inA = rowsOn && st.rows.has(r);
+    const cls = inA && inB ? "cab" : inB ? "cb" : inA ? "ca" : "";
+    const x = gx + c * cw, y = gy + r * rh;
+    o += `<rect class="cell ${cls} ${vs <= 1 ? "tap" : ""}" x="${r1(x)}" y="${r1(y)}" width="${r1(cw + .5)}" height="${r1(rh + .5)}" data-r="${r}" data-c="${c}"/>`;
+    if (inA && inB) cnt.push([x + cw / 2, y + rh / 2]);
+  }
+  for (let c = 1; c < nc; c++) if (c % bd) o += `<line class="gl mj" x1="${r1(gx + c * cw)}" x2="${r1(gx + c * cw)}" y1="${gy}" y2="${r1(gy + H * sz)}"/>`;
+  if (rowsOn) for (let r = 1; r < nr; r++) if (r % ad) o += `<line class="gl rl ${vs === 1 ? "cuth" : ""}" x1="${r1(gx)}" x2="${r1(gx + W * sz)}" y1="${r1(gy + r * rh)}" y2="${r1(gy + r * rh)}" style="animation-delay:${(r * .05).toFixed(2)}s"/>`;
+  for (let u = 0; u < W; u++) for (let v = 0; v < H; v++) o += `<rect class="ul" x="${r1(gx + u * sz)}" y="${r1(gy + v * sz)}" width="${r1(sz)}" height="${r1(sz)}" rx="4"/>`;
+  o += svgFrac(gx + W * sz / 2, 40, bn, bd, "b", 30);
+  if (rowsOn) o += svgFrac(Math.max(46, gx - 44), gy + H * sz / 2, an, ad, "a", 30);
+  if (vs >= 2) {
+    const fs = Math.max(9, Math.min(24, Math.min(cw, rh) * .45));
+    const step = Math.min(.07, 2 / Math.max(1, cnt.length));
+    cnt.forEach(([x, y], i) => { o += `<text class="cnt" x="${r1(x)}" y="${r1(y)}" font-size="${r1(fs)}" style="--dl:${(i * step).toFixed(2)}s">${i + 1}</text>`; });
+  }
+  if (stripOK) {
+    const g = s.g || 1, y = gy + H * sz + 50, U = units(p.PN, p.PD);
+    const u = (VW - LX - 30 - (U - 1) * 14) / U;
+    o += `<text class="vlabel" x="${LX}" y="${y - 12}">The purple boxes lined up in a strip:</text>`;
+    o += bars({ x0: LX, y, u, gap: 14, h: 46, D: p.PD, U, fill: (i) => i < p.PN ? "pr" : "", lineCls: (j) => j % g ? "gone" : "mj" });
+    o += svgAns(52, y + 23, p.ans, 26);
+  }
+  return `<svg class="vis" viewBox="0 0 ${VW} ${r1(VH)}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
+}
+
+/* ================= Visual: add / subtract ================= */
+function visAdd(p, s) {
+  if (!p.draw) return tooBig();
+  const { an, ad, bn, bd } = p, sub = p.op === "sub", vs = s.vs;
+  const kA = p.same ? 1 : st.ka, kB = p.same ? 1 : st.kb;
+  const DA = ad * kA, DB = bd * kB, xa = an * kA, yb = bn * kB;
+  const neg = sub && p.rn < 0;
+  const showR = (vs === "combine" || vs === "simp") && !neg;
+  const D = p.D, rn = p.rn;
+  const uR = showR ? (sub ? units(an, ad) : units(rn, D)) : 1;
+  const U = Math.max(units(an, ad), units(bn, bd), uR);
+  const LX = 128, VW = 800, gap = 14, u = (VW - LX - 24 - (U - 1) * gap) / U, h = 62;
+  const yA = 26, yB = 132, yR = 270;
+  const VH = showR ? yR + h + 34 : yB + h + 34;
+  const px = (i, Dn) => LX + Math.floor(i / Dn) * (u + gap) + (i % Dn) * (u / Dn);
+  const cut = (k) => (j) => (k > 1 && j % k ? "cutv" : "mj");
+  let o = "";
+  const cutA = vs === "same" || vs === "show" ? kA : 1, cutB = vs === "same" || vs === "show" ? kB : 1;
+  o += bars({ x0: LX, y: yA, u, gap, h, D: DA, U: units(an, ad), fill: (i) => i < xa ? "pa" : "", lineCls: cut(cutA) });
+  o += bars({ x0: LX, y: yB, u, gap, h, D: DB, U: units(bn, bd), fill: (i) => i < yb ? "pb" : "", lineCls: cut(cutB) });
+  o += svgFrac(60, yA + h / 2, xa, DA, "a", 30);
+  o += svgFrac(60, yB + h / 2, yb, DB, "b", 30);
+  if (showR) {
+    o += `<line x1="${LX}" x2="${VW - 24}" y1="${yB + h + 26}" y2="${yB + h + 26}" stroke="#d9d7ea" stroke-width="2" stroke-dasharray="6 7"/>`;
+    const uRow = sub ? units(an, ad) : units(rn, D);
+    if (vs === "simp") {
+      const g = s.g || 1;
+      o += bars({ x0: LX, y: yR, u, gap, h, D, U: Math.max(1, units(Math.max(rn, 0), D)), fill: (i) => i < rn ? "pr" : "", lineCls: (j) => j % g ? "gone" : "mj" });
+      o += svgAns(60, yR + h / 2, p.ans, 30);
+    } else if (!sub) {
+      o += bars({ x0: LX, y: yR, u, gap, h, D, U: uRow,
+        fill: (i) => i < xa ? "pa slide" : i < xa + yb ? "pb slide" : "", lineCls: () => "mj" });
+      o += svgFrac(60, yR + h / 2, rn, D, "r", 30);
+    } else {
+      const t0 = xa - yb;
+      o += bars({ x0: LX, y: yR, u, gap, h, D, U: uRow, fill: (i) => i < t0 ? "pa slide" : i < xa ? "pa taken" : "", lineCls: () => "mj" });
+      const pw = u / D;
+      for (let i = t0; i < xa; i++) {
+        const x = px(i, D);
+        o += `<path class="xm" d="M${r1(x + pw * .25)} ${yR + 14}L${r1(x + pw * .75)} ${yR + h - 14}M${r1(x + pw * .75)} ${yR + 14}L${r1(x + pw * .25)} ${yR + h - 14}"/>`;
+        if (st.fresh) o += `<rect class="pc pb ovl" x="${r1(x)}" y="${yR}" width="${r1(pw)}" height="${h}" data-dx="${r1(px(i - t0, D) - x)}" data-dy="${yB - yR}" data-dl="${300 + (i - t0) * 40}"/>`;
+      }
+      o += svgFrac(60, yR + h / 2, rn, D, "r", 30);
+    }
+    // slide-in data for combine
+    o = o.replace(/class="pc (pa|pb) slide" x="([\d.]+)" y="(\d+)" width="[\d.]+" height="\d+" data-i="(\d+)"/g, (m, col, x, y, i) => {
+      i = +i;
+      let dx = 0, dy = yA - yR, dl = i * 25;
+      if (col === "pb") { const j = i - xa; dx = px(j, D) - px(i, D); dy = yB - yR; dl = 250 + j * 35; }
+      return `${m} data-dx="${r1(dx)}" data-dy="${dy}" data-dl="${Math.min(dl, 1400)}"`;
+    });
+  }
+  return `<svg class="vis" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
+}
+
+/* ================= Visual: divide ================= */
+function visDiv(p, s) {
+  if (p.err) return `<div class="empty-vis"><span class="e">🚫</span>Can't divide by zero!</div>`;
+  if (!p.draw) return tooBig();
+  const { an, ad, bn, bd } = p, vs = s.vs;
+  const kA = p.same ? 1 : st.ka, kB = p.same ? 1 : st.kb;
+  const DA = ad * kA, DB = bd * kB, xa = an * kA, yb = bn * kB;
+  const fitting = vs === "fit";
+  const D = p.D;
+  const U = Math.max(units(an, ad), units(bn, bd), fitting ? units(Math.max(st.groups, 1) * yb, D) : 1);
+  const LX = 128, VW = 800, gap = 14, u = (VW - LX - 24 - (U - 1) * gap) / U, h = 62;
+  const yA = 46, yB = 196, VH = yB + h + 30;
+  const px = (i, Dn) => LX + Math.floor(i / Dn) * (u + gap) + (i % Dn) * (u / Dn);
+  const cut = (k) => (j) => (k > 1 && j % k ? "cutv" : "mj");
+  const cutA = fitting ? 1 : kA, cutB = fitting ? 1 : kB;
+  const unitsA = fitting ? Math.max(units(an, ad), units(st.groups * yb, D)) : units(an, ad);
+  let o = bars({ x0: LX, y: yA, u, gap, h, D: DA, U: unitsA, fill: (i) => i < xa ? `pa${fitting ? " tapA" : ""}` : "", lineCls: cut(cutA), data: fitting ? 'data-fit="1"' : "" });
+  o += bars({ x0: LX, y: yB, u, gap, h, D: DB, U: units(bn, bd), fill: (i) => i < yb ? "pb" : "", lineCls: cut(cutB) });
+  o += svgFrac(60, yA + h / 2, xa, DA, "a", 30);
+  o += svgFrac(60, yB + h / 2, yb, DB, "b", 30);
+  o += `<text class="vlabel" x="${LX}" y="${yB - 12}">One group (blue) = ${yb} ${yb === 1 ? "piece" : "pieces"}</text>`;
+  if (fitting) {
+    const pw = u / D;
+    for (let gi = 0; gi < st.groups; gi++) {
+      const a0 = gi * yb, a1 = (gi + 1) * yb, part = a1 > xa;
+      const isNew = gi === st.groups - 1 && st.fresh;
+      let g = "";
+      for (let i = a0; i < Math.min(a1, xa); i++) g += `<rect class="gt g${gi % 2}" x="${r1(px(i, D) + 1)}" y="${yA + 1}" width="${r1(pw - 2)}" height="${h - 2}"/>`;
+      const x1 = px(a0, D) + 3, x2 = px(a1 - 1, D) + pw - 3, by = yA + h + 8;
+      g += `<path class="gb ${part ? "part" : ""}" d="M${r1(x1)} ${by}v10H${r1(x2)}v-10"/>`;
+      if (part) g += `<rect class="gbox" x="${r1(px(a0, D))}" y="${yA - 4}" width="${r1(px(a1 - 1, D) + pw - px(a0, D))}" height="${h + 8}" rx="6"/>`;
+      const lx = (x1 + x2) / 2;
+      g += part
+        ? `<text class="glbl" x="${r1(lx)}" y="${by + 40}" font-size="20">${p.rem}/${yb}</text>`
+        : `<text class="glbl" x="${r1(lx)}" y="${by + 40}" font-size="24">${gi + 1}</text>`;
+      o += `<g class="${isNew ? "newg" : ""}">${g}</g>`;
+    }
+  }
+  return `<svg class="vis" viewBox="0 0 ${VW} ${VH}" xmlns="http://www.w3.org/2000/svg">${o}</svg>`;
+}
+
+/* ================= Builder cards ================= */
+function buildCard(key, label) {
+  $(`#card${key}`).innerHTML = `
+    <div class="fc-top">${label}</div>
+    <div class="fc-num">
+      <input class="whole" data-k="${key}" data-f="w" inputmode="numeric" pattern="[0-9]*" placeholder="whole" aria-label="Whole number (optional)">
+      <div class="stack">
+        <input data-k="${key}" data-f="n" inputmode="numeric" pattern="[0-9]*" aria-label="Top number">
+        <i class="vin"></i>
+        <input data-k="${key}" data-f="d" inputmode="numeric" pattern="[0-9]*" aria-label="Bottom number">
+      </div>
+    </div>
+    <div class="fc-bar" data-k="${key}"></div>
+    <div class="fc-btns">
+      <button data-act="dm" data-k="${key}" aria-label="Bigger pieces">−</button><span>pieces</span><button data-act="dp" data-k="${key}" aria-label="More pieces">+</button>
+      <button class="addw" data-act="wp" data-k="${key}">+ 1 whole</button>
+    </div>`;
+}
+function cardBar(key) {
+  const F = st[key], d = F.d, v = imp(F), col = key === "A" ? "pa" : "pb";
+  if (d > 24 || v > d * 6) return `<div class="toobig">Too many pieces to draw here</div>`;
+  const U = units(v, d), W = 300, h = 30, gap = 8;
+  let s = "";
+  for (let u = 0; u < U; u++) {
+    const y = u * (h + gap), pw = W / d;
+    s += `<rect class="pc" x="1" y="${y + 1}" width="${W - 2}" height="${h}"/>`;
+    for (let i = 0; i < d; i++) { const idx = u * d + i; s += `<rect class="pc ${idx < v ? col : ""}" x="${r1(1 + i * pw)}" y="${y + 1}" width="${r1(pw)}" height="${h}" data-i="${idx}" data-k="${key}"/>`; }
+    for (let j = 1; j < d; j++) s += `<line class="gl mj" x1="${r1(1 + j * pw)}" x2="${r1(1 + j * pw)}" y1="${y + 1}" y2="${y + 1 + h}"/>`;
+    s += `<rect class="ul" x="1" y="${y + 1}" width="${W - 2}" height="${h}" rx="5" style="stroke-width:2.5"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${U * (h + gap) - gap + 2}">${s}</svg>`;
+}
+function updateCards() {
+  for (const key of ["A", "B"]) {
+    const F = st[key], card = $(`#card${key}`);
+    for (const inp of $$("input", card)) {
+      if (inp === document.activeElement) continue;
+      const f = inp.dataset.f;
+      inp.value = f === "w" ? (F.mx && F.w ? F.w : "") : f === "n" ? (F.mx ? F.n : imp(F)) : F.d;
+    }
+    $(".fc-bar", card).innerHTML = cardBar(key);
+  }
+}
+function setValue(F, v) {
+  v = Math.max(0, Math.min(v, F.d * 6));
+  if (F.mx) { F.w = Math.floor(v / F.d); F.n = v % F.d; } else { F.w = 0; F.n = v; }
+}
+
+/* ================= Rendering ================= */
+const OPS = [["add", "+", "Add"], ["sub", "−", "Subtract"], ["mul", "×", "Times"], ["of", "of", "Of"], ["div", "÷", "Divide"]];
+function renderOps() {
+  $("#ops").innerHTML = OPS.map(([id, s, l]) => `<button class="${st.op === id ? "on" : ""}" data-act="op" data-v="${id}"><span class="s" style="${id === "of" ? "font-size:16px" : ""}">${s}</span>${l}</button>`).join("")
+    + `<button class="swap" data-act="swap">⇄ Swap</button>`;
+}
+const prevUpto = (p, i) => (i > 0 ? p.steps[i - 1].upto : 1);
+const quizLinesAt = (p, i) => p.lines.slice(prevUpto(p, i), p.steps[i].upto).some((L) => L.quiz);
+const needQuiz = (p) => st.quiz && quizLinesAt(p, st.step) && !st.qok;
+const isLast = (p) => st.step === p.steps.length - 1;
+const isDone = (p) => !p.err && isLast(p) && !needQuiz(p) && (!p.steps[st.step].task || p.steps[st.step].task());
+
+function tokHTML(t, mode) {
+  const num = (v, c) => mode === "blank" ? `<span class="bl"></span>`
+    : mode === "quiz" ? `<input class="qin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" data-ans="${v}" aria-label="Fill in a number">`
+    : `<span class="nm c-${c || ""}">${v}</span>`;
+  const cc = (c, i) => (Array.isArray(c) ? c[i] : c);
+  if (t.k === "s") return `<span class="sym">${t.v}</span>`;
+  if (t.k === "n") return `<span class="big">${num(t.v, t.c)}</span>`;
+  if (t.k === "f") return `<span class="mx">${t.w ? `<span class="wh">${num(t.w, cc(t.c, 0))}</span>` : ""}<span class="fr"><span class="ft">${num(t.n, cc(t.c, 0))}</span><span class="fb">${num(t.d, cc(t.c, 1))}</span></span></span>`;
+  if (t.k === "e") {
+    const side = (arr, cs) => arr.map((v, i) => num(v, cs[i] || cs[0])).join(`<span class="op">${t.op}</span>`);
+    return `<span class="fr"><span class="ft">${side(t.top, t.ct)}</span><span class="fb">${side(t.bot, t.cb)}</span></span>`;
+  }
+  return "";
+}
+function renderSheet(p) {
+  const s = p.steps[st.step], prev = prevUpto(p, st.step);
+  $("#lines").innerHTML = p.lines.map((L, i) => {
+    let mode = i < s.upto ? "show" : "blank", cls = [];
+    const cur = i >= prev && i < s.upto && i > 0;
+    if (cur && st.quiz && L.quiz && !st.qok) mode = "quiz";
+    if (cur) cls.push("cur");
+    if (cur && st.fresh && mode === "show") cls.push("new");
+    if (L.head) cls.push("head");
+    if (mode === "blank") cls.push("blank");
+    if (L.live && mode !== "blank") cls.push("live", L.ok ? "" : "notyet");
+    return `<div class="ln ${cls.join(" ")}"><div class="eq">${L.tok.map((t) => tokHTML(t, L.head ? "show" : mode)).join("")}</div>${L.note ? `<div class="note">${L.note}</div>` : ""}</div>`;
+  }).join("");
+  $("#foot").innerHTML = st.quiz
+    ? "Type the numbers in the boxes, then press <b>Check</b>."
+    : "Numbers fill in as you go. Turn on <b>I'll fill in the numbers</b> to try it yourself!";
+}
+function renderCap(p) {
+  const s = p.steps[st.step], n = p.steps.length;
+  const taskDone = !s.task || s.task();
+  const nq = needQuiz(p);
+  let ctl = "";
+  if (s.ctl === "k" && !p.same) {
+    const row = (w, F, num, den, k) => `<div class="krow ${w}">${fr(num, den, w)} <span>✂️ cut each piece into</span>
+      <button class="kbtn" data-act="k" data-w="${w}" data-dv="-1" aria-label="fewer">−</button><span class="kv">${k}</span><button class="kbtn" data-act="k" data-w="${w}" data-dv="1" aria-label="more">+</button>
+      <span class="arrow">→</span>${fr(num * k, den * k, w)}</div>`;
+    ctl = `<div class="controls">${row("a", st.A, p.an, p.ad, st.ka)}${row("b", st.B, p.bn, p.bd, st.kb)}</div>`;
+  } else if (s.ctl === "fit" && p.draw) {
+    ctl = `<div class="controls"><div class="row" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn primary" data-act="fit" ${st.groups >= p.need ? "disabled" : ""}>➕ Fit one more</button>
+      <button class="btn soft" data-act="unfit" ${st.groups ? "" : "disabled"}>Undo</button></div></div>`;
+  } else if (s.ctl === "replay") {
+    ctl = `<div class="controls"><div><button class="btn soft sm" data-act="replay">↻ Watch it again</button></div></div>`;
+  } else if (s.ctl === "swap") {
+    ctl = `<div class="controls"><div><button class="btn primary" data-act="swap">⇄ Swap the fractions</button></div></div>`;
+  }
+  const prog = s.prog && p.draw !== false ? `<div class="prog ${s.progOk && s.progOk() ? "ok" : ""}">${s.progOk && s.progOk() ? "✓ " : ""}${s.prog()}</div>` : "";
+  let next;
+  if (nq) next = `<button class="btn go" data-act="check" ${taskDone ? "" : "disabled"}>Check ✓</button>`;
+  else if (isLast(p)) next = `<button class="btn primary" data-act="newp">🎉 Try a new problem</button>`;
+  else next = `<button class="btn primary" data-act="next" ${taskDone ? "" : "disabled"}>Next ▶</button>`;
+  const showMe = (!taskDone && s.auto) || (nq && st.tries >= 1)
+    ? `<button class="btn soft" data-act="show">${!taskDone ? "Show me" : "Show the answer"}</button>` : "";
+  $("#cap").innerHTML = `
+    <div class="stepno"><span>Step ${st.step + 1} of ${n}</span><span class="dots">${p.steps.map((_, i) => `<i class="${i === st.step ? "on" : i < st.step ? "done" : ""}"></i>`).join("")}</span></div>
+    <h3>${s.title}</h3>
+    <p>${s.cap}</p>
+    ${prog}${ctl}
+    <div class="nav">
+      <button class="btn soft" data-act="back" ${st.step ? "" : "disabled"}>◀ Back</button>
+      <span class="grow"></span>${showMe}${next}
+    </div>`;
+}
+function renderAnswer(p) {
+  const done = isDone(p);
+  const val = done
+    ? `<div class="ln" style="padding:0"><div class="eq val" style="min-height:0;justify-content:center">${resultTok(p.ans.n, p.ans.d).map((t) => tokHTML(t, "show")).join("")}</div></div><div class="hint">You did it! 🌟</div>`
+    : `<div class="q">?</div><div class="hint">Finish the steps to see it</div>`;
+  $("#ans").innerHTML = `<div class="lbl">Answer</div>${val}`;
+  const key = JSON.stringify([st.A, st.B, st.op]);
+  if (done && st.cheered !== key) { st.cheered = key; confetti(); }
+}
+let P_ = null;
+function render() {
+  const p = plan(); P_ = p;
+  if (st.step >= p.steps.length) st.step = p.steps.length - 1;
+  const s = p.steps[st.step];
+  updateCards(); renderOps();
+  $("#qt").classList.toggle("on", st.quiz);
+  const vis = s.vs === "x" ? visCross(s) : st.op === "mul" || st.op === "of" ? visMul(p, s) : st.op === "div" ? visDiv(p, s) : visAdd(p, s);
+  const host = $("#vis");
+  host.innerHTML = vis;
+  const svg = $("svg", host);
+  if (svg && st.fresh && !reduced) {
+    svg.classList.add("anim");
+    $$("[data-dx]", svg).forEach((el) => {
+      const dx = +el.dataset.dx, dy = +el.dataset.dy, dl = +el.dataset.dl || 0;
+      try { el.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: "translate(0px,0px)" }], { duration: 700, delay: dl, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }); } catch (e) {}
+    });
+  }
+  renderCap(p); renderSheet(p); renderAnswer(p);
+  st.fresh = false;
+  save();
+}
+
+/* ================= Events ================= */
+function goStep(i) { st.step = i; st.qok = false; st.tries = 0; st.fresh = true; render(); }
+const ACT = {
+  op(d) { st.op = d.v; resetWork(); render(); },
+  swap() { [st.A, st.B] = [st.B, st.A]; resetWork(); render(); },
+  restart() { resetWork(); render(); },
+  quiz() { st.quiz = !st.quiz; st.qok = false; st.tries = 0; render(); },
+  dm(d) { const F = st[d.k]; const v = imp(F); F.d = Math.max(1, F.d - 1); if (!F.mx) F.n = Math.min(v, F.d * 6); else setValue(F, F.w * F.d + Math.min(F.n, F.d)); resetWork(); render(); },
+  dp(d) { const F = st[d.k]; F.d = Math.min(24, F.d + 1); resetWork(); render(); },
+  wp(d) { const F = st[d.k]; setValue(F, imp(F) + F.d); resetWork(); render(); },
+  k(d) {
+    const key = d.w === "a" ? "ka" : "kb", den = d.w === "a" ? st.A.d : st.B.d;
+    const k = st[key] + Number(d.dv);
+    if (k < 1 || den * k > 120) return;
+    st[key] = k; st.fresh = true; render();
+  },
+  fit() { const p = P_; if (st.groups < p.need) { st.groups++; st.fresh = true; render(); } },
+  replay() { st.fresh = true; render(); },
+  unfit() { if (st.groups) { st.groups--; render(); } },
+  next() { const p = P_; if (st.step < p.steps.length - 1) goStep(st.step + 1); },
+  back() { if (st.step) { st.step--; st.qok = true; st.tries = 0; st.fresh = true; render(); } },
+  show() {
+    const p = P_, s = p.steps[st.step];
+    if (s.task && !s.task() && s.auto) { s.auto(); st.fresh = true; }
+    else if (needQuiz(p)) { st.qok = true; st.fresh = true; }
+    render();
+  },
+  check() {
+    const ins = $$("#lines .qin"); let ok = true;
+    ins.forEach((i) => { const good = i.value.trim() !== "" && Number(i.value) === Number(i.dataset.ans); i.classList.remove("ok", "bad"); void i.offsetWidth; i.classList.add(good ? "ok" : "bad"); if (!good) ok = false; });
+    if (ok) { st.qok = true; burst(ins[0]); setTimeout(() => { st.fresh = true; render(); }, 500); }
+    else { st.tries++; renderCap(P_); }
+  },
+  newp() {
+    scrollTo({ top: 0, behavior: "smooth" });
+    $$(".fcard").forEach((c) => { c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); });
+    setTimeout(() => $("#cardA [data-f=n]").focus(), 350);
+  }
+};
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-act]");
+  if (el) { ACT[el.dataset.act]?.(el.dataset, el); return; }
+  const piece = e.target.closest(".fc-bar [data-i]");
+  if (piece) {
+    const F = st[piece.dataset.k], i = +piece.dataset.i, v = imp(F);
+    setValue(F, i + 1 === v ? i : i + 1); resetWork(); render(); return;
+  }
+  const cell = e.target.closest("#vis .cell.tap");
+  if (cell) {
+    const s = P_.steps[st.step];
+    if (s.vs === 0) { const c = +cell.dataset.c; st.cols.has(c) ? st.cols.delete(c) : st.cols.add(c); }
+    else if (s.vs === 1) { const r = +cell.dataset.r; st.rows.has(r) ? st.rows.delete(r) : st.rows.add(r); }
+    render(); return;
+  }
+  if (e.target.closest("#vis [data-fit]")) ACT.fit();
+});
+document.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset || !el.dataset.k || !el.dataset.f) return;
+  const F = st[el.dataset.k], f = el.dataset.f, raw = el.value.replace(/\D/g, "");
+  if (f === "w") {
+    if (raw === "") { const v = imp(F); F.mx = false; F.w = 0; F.n = v; }
+    else { const keepN = F.mx ? F.n : imp(F) % F.d; F.mx = true; F.w = Math.min(20, +raw); F.n = keepN; }
+  } else if (raw === "") return;
+  else if (f === "n") { F.n = Math.min(999, +raw); }
+  else if (f === "d") { const v = Math.max(1, Math.min(99, +raw)); if (+raw === 0) return; F.d = v; }
+  resetWork(); render();
+});
+document.addEventListener("focusout", (e) => { if (e.target.dataset && e.target.dataset.k) setTimeout(updateCards, 0); });
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && e.target.classList && e.target.classList.contains("qin")) { e.preventDefault(); ACT.check(); }
+});
+
+/* ================= Celebration ================= */
+const fx = $("#fx"), ctx = fx.getContext("2d");
+let parts = [], raf = 0;
+function spawn(x, y, n, spread) {
+  const cols = ["#f97316", "#2563eb", "#8b5cf6", "#f5a524", "#10b981", "#ec4899"];
+  for (let i = 0; i < n; i++) {
+    const a = -Math.PI / 2 + (Math.random() - .5) * spread, v = 6 + Math.random() * 9;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 4 + Math.random() * 5, c: cols[i % cols.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .3, life: 1 });
+  }
+  if (!raf) raf = requestAnimationFrame(tick);
+}
+function tick() {
+  const dpr = devicePixelRatio || 1;
+  if (fx.width !== innerWidth * dpr) { fx.width = innerWidth * dpr; fx.height = innerHeight * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter((q) => q.life > 0 && q.y < innerHeight + 40);
+  for (const q of parts) {
+    q.vy += .32; q.vx *= .99; q.x += q.vx; q.y += q.vy; q.rot += q.vr; q.life -= .008;
+    ctx.save(); ctx.globalAlpha = Math.min(1, q.life * 2); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.c; ctx.fillRect(-q.r, -q.r / 2, q.r * 2, q.r); ctx.restore();
+  }
+  raf = parts.length ? requestAnimationFrame(tick) : 0;
+  if (!raf) ctx.clearRect(0, 0, innerWidth, innerHeight);
+}
+function confetti() { if (reduced) return; const r = $("#ans").getBoundingClientRect(); spawn(r.left + r.width / 2, r.top + r.height / 2, 90, Math.PI * 1.3); }
+function burst(el) { if (reduced || !el) return; const r = el.getBoundingClientRect(); spawn(r.left + r.width / 2, r.top, 28, Math.PI * .9); }
+
+/* ================= Start ================= */
+buildCard("A", "1st fraction");
+buildCard("B", "2nd fraction");
+render();
+</script>
+</body>
+</html>

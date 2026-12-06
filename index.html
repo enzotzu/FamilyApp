@@ -179,6 +179,26 @@ details.kid-edit .ke-body{padding-top:14px}
 .pc-amt{font-family:var(--display);font-weight:600;font-size:58px;line-height:1.05;letter-spacing:-.02em}
 .pc-amt small{font-size:.4em;font-weight:700}
 
+/* Homework help */
+.hwcard{position:relative;display:flex;align-items:center;gap:18px;width:100%;text-align:left;border-radius:26px;padding:20px 22px;overflow:hidden;isolation:isolate;color:#fff;
+  background:linear-gradient(135deg,#4338ca 0%,#6d5efc 55%,#22b8cf 100%);box-shadow:0 14px 40px rgba(67,56,202,.32);transition:transform .14s}
+.hwcard:active{transform:scale(.98)}
+.hwcard::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.9;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='90' viewBox='0 0 120 90' fill='white' fill-opacity='.13' font-family='Arial' font-weight='700' font-size='26'%3E%3Ctext x='8' y='30'%3E+%3C/text%3E%3Ctext x='64' y='24'%3E%C3%97%3C/text%3E%3Ctext x='36' y='70'%3E%C3%B7%3C/text%3E%3Ctext x='92' y='76'%3E%C2%BD%3C/text%3E%3C/svg%3E") 0 0/120px 90px}
+.hw-ico{width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:34px;flex:none}
+.hw-t{font-family:var(--display);font-weight:600;font-size:24px;line-height:1.1}
+.hw-s{font-weight:700;font-size:15px;opacity:.88;margin-top:3px}
+.hwcard .hw-go{margin-left:auto;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
+.hw-head{display:flex;align-items:center;gap:12px}
+.hw-crumb{font-weight:800;font-size:13px;color:var(--ink-3);letter-spacing:.02em}
+.subjects{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.subj{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px;border-radius:24px;background:#fff;box-shadow:var(--shadow-sm);text-align:left;color:var(--ink);text-decoration:none;transition:transform .14s;min-height:180px}
+.subj:active{transform:scale(.97)}
+.subj .s-ico{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;font-size:40px;font-family:var(--display);font-weight:600;margin-bottom:4px}
+.subj .s-t{font-family:var(--display);font-weight:600;font-size:24px}
+.subj .s-s{font-weight:700;font-size:15px;color:var(--ink-3);line-height:1.35}
+.subj .s-go{position:absolute;top:18px;right:18px;color:var(--ink-3)}
+.subj.soon{opacity:.5;pointer-events:none;box-shadow:none;border:2px dashed #dcdaea;background:rgba(255,255,255,.6)}
+
 /* Morning jobs */
 .jobs-choice{display:flex;gap:8px;padding:6px;background:var(--surface-2);border-radius:16px;margin-bottom:16px}
 .jobs-choice button{flex:1;height:48px;border-radius:12px;font-weight:800;color:var(--ink-2);display:flex;align-items:center;justify-content:center;gap:8px}
@@ -921,7 +941,7 @@ const ui = { checks: {}, weekOffset: 0, histFilter: "all" };
 let pendingRender = false;
 function route() {
   const p = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
-  return { view: p[0] || "home", a: p[1], b: p[2] };
+  return { view: p[0] || "home", a: p[1], b: p[2], c: p[3] };
 }
 const go = (h) => { if (location.hash !== h) location.hash = h; else render(); };
 const deviceKid = () => { const id = lsGet("starbank_device_kid"); return id && kidById(id) ? id : null; };
@@ -939,7 +959,7 @@ function render() {
   const app = $("#app");
   const y = scrollY, sameView = app.dataset.v === location.hash;
   let html;
-  if (r.view === "kid") html = kidView(kidById(r.a), r.b || "today");
+  if (r.view === "kid") html = kidView(kidById(r.a), r.b || "today", r.c);
   else if (r.view === "parent") html = parentView(r.a || "approve", r.b);
   else html = homeView();
   const banner = state.mode === "demo" ? `<div class="demo-banner">BETA · DEMO MODE</div>` : "";
@@ -976,12 +996,12 @@ function homeView() {
 }
 
 /* ================= Kid ================= */
-function kidView(k, tab) {
+function kidView(k, tab, sub) {
   setBackground(k);
   const t = totals(k.id);
   const pendCount = evs(k.id).filter((e) => e.status === "pending").length;
   const now = new Date();
-  const body = { today: kidToday, points: kidPoints, prizes: kidPrizes, bank: kidBank }[tab] || kidToday;
+  const body = { today: kidToday, points: kidPoints, prizes: kidPrizes, bank: kidBank, homework: kidHomework }[tab] || kidToday;
   const tabs = [["today", "home", "Today"], ["points", "star", "Points"], ["prizes", "gift", "Prizes"], ["bank", "bank", "Bank"]];
   return `<div class="kid" style="--kid:${k.color}">
     <div class="kid-wrap">
@@ -994,7 +1014,7 @@ function kidView(k, tab) {
           <button class="lockbtn" data-a="parent" aria-label="Grown-ups">${deviceKid() ? ic("lock") : ic("swap")}</button>
         </div>
       </header>
-      <main class="fadein" key="${tab}">${body(k, t)}</main>
+      <main class="fadein" key="${tab}">${body(k, t, sub)}</main>
     </div>
     <nav class="tabbar glass">${tabs.map(([id, icn, lbl]) => `<button class="tab ${tab === id ? "on" : ""}" data-a="tab" data-tab="${id}">${ic(icn)}<span>${lbl}</span></button>`).join("")}</nav>
   </div>`;
@@ -1064,8 +1084,44 @@ function kidToday(k, t) {
         <div class="pc-amt">${t.ptsAvail} <small>points</small></div>
         <div class="bc-foot" style="font-size:15px"><span>Today: +${earned}${waiting ? ` · ${waiting} waiting` : ""}</span><span>${nextPrizeText(t)}</span></div>
       </button>
+      <button class="hwcard" data-a="hw">
+        <div class="hw-ico">📚</div>
+        <div class="grow"><div class="hw-t">Homework Help</div><div class="hw-s">Tools to help you figure it out</div></div>
+        <span class="hw-go">${ic("chevR")}</span>
+      </button>
     </div>
   </div>`;
+}
+function kidHomework(k, t, sub) {
+  if (sub === "math") {
+    const href = `fraction-lab.html?kid=${encodeURIComponent(k.id)}&c=${encodeURIComponent(k.color || "")}`;
+    return `<section class="panel glass">
+      <div class="hw-head"><button class="iconbtn" data-a="hw" aria-label="Back">${ic("chevL")}</button>
+        <div><div class="hw-crumb">Homework Help</div><h2 class="section-title" style="margin:0">➗ Math</h2></div></div>
+      <p class="section-sub" style="margin-top:14px">What are you working on?</p>
+      <div class="subjects">
+        <a class="subj" href="${esc(href)}">
+          <div class="s-ico" style="background:#f1ebff;color:#6d28d9">½</div>
+          <div class="s-t">Fractions</div>
+          <div class="s-s">See it, build it, solve it. Add, subtract, times and divide.</div>
+          <span class="s-go">${ic("chevR")}</span>
+        </a>
+      </div>
+    </section>`;
+  }
+  return `<section class="panel glass">
+    <div class="hw-head"><button class="iconbtn" data-a="tab" data-tab="today" aria-label="Back">${ic("chevL")}</button>
+      <h2 class="section-title" style="margin:0">📚 Homework Help</h2></div>
+    <p class="section-sub" style="margin-top:14px">Pick a subject.</p>
+    <div class="subjects">
+      <button class="subj" data-a="hw" data-sub="math">
+        <div class="s-ico" style="background:#e8f0ff">➗</div>
+        <div class="s-t">Math</div>
+        <div class="s-s">Fractions and more</div>
+        <span class="s-go">${ic("chevR")}</span>
+      </button>
+    </div>
+  </section>`;
 }
 function nextPrizeText(t) {
   const next = [...S().rewards].sort((a, b) => a.cost - b.cost).find((r) => r.cost > t.ptsAvail);
@@ -1315,6 +1371,7 @@ const ACTIONS = {
   pick: (d) => go(`#/kid/${d.kid}/today`),
   async parent() { if (await requireParent()) go("#/parent/approve"); },
   tab: (d) => go(`#/kid/${curKid().id}/${d.tab}`),
+  hw: (d) => go(`#/kid/${curKid().id}/homework${d.sub ? "/" + d.sub : ""}`),
   ptab: (d) => { ui.weekOffset = 0; go(`#/parent/${d.tab}`); },
   pkid: (d) => { ui.weekOffset = 0; ui.histFilter = "all"; go(`#/parent/kid/${d.kid}`); },
   exitParent() {
